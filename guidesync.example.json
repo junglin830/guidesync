@@ -1,0 +1,13 @@
+{
+  "outputs": ["CLAUDE.md", "AGENTS.md"],
+  "project_pattern": "^\\d{2}_.+",
+  "doc_dirs": [".", "docs"],
+  "extra": {
+    "04_shop": ["`~/shared/skills/product-photos/SKILL.md` (product photo rules)"],
+    "3\\d_.*": ["`~/shared/skills/card-layers/SKILL.md` (shared by all 3x projects)"]
+  },
+  "footer": [
+    "Global rules (versioning, handover, task list) live in the root `CLAUDE.md`.",
+    "Write a handover note before you finish a session."
+  ]
+}
