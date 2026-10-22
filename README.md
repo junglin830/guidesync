@@ -10,6 +10,15 @@ handover note — and the next agent session starts from zero again.
 guidesync scans each project folder, finds the docs that matter, and rewrites the guide **only when something changed**.
 We run it hourly over ~60 project folders.
 
+## Install
+
+```bash
+pip install git+https://github.com/junglin830/guidesync
+guidesync --help
+```
+
+Or just copy the single `.py` file — it has no dependencies.
+
 ## What you get
 
 ```markdown
