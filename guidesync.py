@@ -27,7 +27,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.0.1"
+__version__ = "1.0.2"
 
 AUTO = "<!-- AUTO:guidesync -->"
 MANUAL = "<!-- MANUAL -->"
@@ -159,9 +159,21 @@ def sync_folder(folder, cfg, dry=False):
     return changed
 
 
+def is_link(path):
+    """True for symlinks and Windows junctions / reparse points."""
+    try:
+        st = path.lstat()
+    except OSError:
+        return False
+    return path.is_symlink() or bool(getattr(st, "st_file_attributes", 0) & 0x400)
+
+
 def projects(root, cfg):
     pat = re.compile(cfg["project_pattern"])
-    return [d for d in sorted(root.iterdir(), key=lambda p: p.name) if d.is_dir() and pat.match(d.name)]
+    # A renamed project often leaves its old name behind as a symlink / Windows junction pointing at the new
+    # folder. Following it would list the same project twice and write the guide files twice.
+    return [d for d in sorted(root.iterdir(), key=lambda p: p.name)
+            if d.is_dir() and pat.match(d.name) and not is_link(d)]
 
 
 def main(argv=None):

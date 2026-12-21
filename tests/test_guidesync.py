@@ -78,6 +78,24 @@ def test_config_pattern_and_regex_extra(tmp=None):
     assert not (root / "misc" / "AGENTS.md").exists() and not (root / "31_cards" / "CLAUDE.md").exists()
 
 
+def test_old_name_left_as_link_is_not_a_second_project():
+    root = Path(tempfile.mkdtemp())
+    real = make(root, "07_new_name", {"README.md": "# Renamed"})
+    link = root / "06_old_name"
+    try:
+        os.symlink(real, link, target_is_directory=True)
+    except (OSError, NotImplementedError):          # Windows without the symlink privilege: use a junction
+        import subprocess
+        r = subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(real)], capture_output=True)
+        if r.returncode != 0:
+            print("  (skip: cannot create a link here)")
+            return
+    cfg = g.load_config(None)
+    names = [d.name for d in g.projects(root, cfg)]
+    assert names == ["07_new_name"], names
+    assert g.is_link(link) and not g.is_link(real)
+
+
 if __name__ == "__main__":
     n = 0
     for k, v in list(globals().items()):
